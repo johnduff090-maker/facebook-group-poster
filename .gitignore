@@ -1,0 +1,21 @@
+# Logs
+*.log
+sync_log*.txt
+
+# Node
+node_modules/
+
+# Capacitor / Android
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/local.properties
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+.env

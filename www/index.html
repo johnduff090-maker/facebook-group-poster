@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-black">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Automation Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked { right: 0; border-color: #68D391; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #68D391; }
+        .toggle-checkbox { right: 0; z-index: 1; border-color: #e2e8f0; transition: all 0.3s; }
+        .toggle-label { width: 3rem; height: 1.5rem; background-color: #e2e8f0; transition: all 0.3s; }
+    </style>
+</head>
+<body class="text-white min-h-screen relative overflow-x-hidden pb-10">
+
+    <!-- ==================== LOGIN VIEW ==================== -->
+    <div id="view-login" class="flex flex-col px-6 py-12 min-h-screen">
+        <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/30 mb-8 mt-10">
+            <i data-lucide="users" class="text-white w-8 h-8"></i>
+        </div>
+        <h1 class="text-4xl font-extrabold tracking-tight mb-8 leading-tight">Connect your<br>Facebook account</h1>
+        <p class="text-gray-400 mb-10">Sign in to unlock automation tools. Once you complete the login, the app will save your session and open the dashboard.</p>
+        
+        <button id="btn-connect-fb" class="w-full bg-[#1877F2] hover:bg-[#166fe5] text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-lg active:scale-[0.98]">
+            <i data-lucide="log-in" class="w-5 h-5"></i>
+            Login to Facebook
+        </button>
+    </div>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <div id="view-dashboard" class="hidden flex-col px-4 py-8 min-h-screen">
+        <h2 class="text-2xl font-bold mb-6 text-center">Dashboard</h2>
+
+        <!-- Section: Auto Tools -->
+        <div class="mb-6">
+            <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3 pl-2">Auto Tools</h3>
+            <button onclick="switchView('view-autopost')" class="w-full bg-orange-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="edit-3" class="w-5 h-5"></i> Auto Post Group
+            </button>
+            <button class="w-full bg-purple-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="bot" class="w-5 h-5"></i> Auto Join Group
+            </button>
+            <button class="w-full bg-red-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="message-square" class="w-5 h-5"></i> Auto Comment
+            </button>
+            <button onclick="openAllGroups()" class="w-full bg-teal-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="users" class="w-5 h-5"></i> All Joined Groups
+            </button>
+        </div>
+
+        <!-- Section: Avatar & Profile -->
+        <div class="mb-6">
+            <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3 pl-2">Avatar & Profile</h3>
+            <button class="w-full bg-blue-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="shield" class="w-5 h-5"></i> Guard Avatar
+            </button>
+            <button class="w-full bg-green-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="search" class="w-5 h-5"></i> Profile Picture Viewer
+            </button>
+            <button class="w-full bg-red-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Delete Activities
+            </button>
+            <button class="w-full bg-green-500 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="flame" class="w-5 h-5"></i> Auto Share
+            </button>
+        </div>
+
+        <!-- Section: Account -->
+        <div class="mb-6">
+            <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3 pl-2">Account</h3>
+            <button onclick="doLogout()" class="w-full bg-red-600 text-white font-bold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 mb-3 shadow-lg active:scale-95 transition-transform">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ALL JOINED GROUPS VIEW ==================== -->
+    <div id="view-allgroups" class="hidden flex-col px-4 py-6 min-h-screen">
+        <div class="flex items-center mb-4">
+            <button onclick="switchView('view-dashboard')" class="text-gray-400 hover:text-white p-2 -ml-2 flex items-center">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i> Back
+            </button>
+            <h2 class="text-xl font-bold flex-grow text-center pr-8">All Joined Groups</h2>
+        </div>
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-sm text-gray-400"><span id="allgroups-count">0</span> groups</span>
+            <button onclick="syncAllGroups()" class="text-sm text-teal-400 font-medium flex items-center gap-1"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh</button>
+        </div>
+        <div class="flex-grow overflow-y-auto pb-10" id="allgroups-container"></div>
+    </div>
+
+    <!-- ==================== AUTO POST GROUP VIEW ==================== -->
+    <div id="view-autopost" class="hidden flex-col px-4 py-6 min-h-screen">
+        
+        <!-- Header -->
+        <div class="flex items-center mb-8">
+            <button onclick="switchView('view-dashboard')" class="text-gray-400 hover:text-white p-2 -ml-2 flex items-center">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i> Back
+            </button>
+            <h2 class="text-xl font-bold flex-grow text-center pr-8">Auto Post Group</h2>
+        </div>
+
+        <!-- Post Content (Caption) -->
+        <div class="mb-6">
+            <label class="block text-sm font-bold text-gray-400 mb-2">Post Content (Caption)</label>
+            <textarea class="w-full bg-gray-900 border border-gray-800 rounded-xl p-4 text-white focus:outline-none focus:border-orange-500 resize-none h-32" placeholder="What's on your mind?"></textarea>
+        </div>
+
+        <!-- Select Groups Button -->
+        <div class="mb-6">
+            <label class="block text-sm font-bold text-gray-400 mb-2">Target Groups</label>
+            <button onclick="openGroupModal()" class="w-full bg-gray-900 border border-gray-800 hover:border-gray-600 text-left px-4 py-4 rounded-xl flex items-center justify-between transition-colors">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center">
+                        <i data-lucide="users" class="w-4 h-4 text-orange-500"></i>
+                    </div>
+                    <span id="group-count-text" class="font-medium text-gray-300">Select groups to post to...</span>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+            </button>
+        </div>
+
+        <!-- Images Selection -->
+        <div class="mb-6">
+            <label class="block text-sm font-bold text-gray-400 mb-2">Attach Images</label>
+            <div class="flex flex-wrap gap-2 mb-2" id="image-preview-container">
+                <!-- Previews will go here -->
+            </div>
+            <label class="w-full border-2 border-dashed border-gray-800 hover:border-gray-600 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition-colors">
+                <i data-lucide="image-plus" class="w-8 h-8 text-gray-500 mb-2"></i>
+                <span class="text-sm font-medium text-gray-400">Tap to select multiple images</span>
+                <input type="file" multiple accept="image/*" class="hidden" id="image-upload" onchange="handleImageSelect(event)">
+            </label>
+        </div>
+
+        <!-- Delay Settings -->
+        <div class="mb-6 grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-bold text-gray-400 mb-2">Min Delay (min)</label>
+                <input type="number" value="2" class="w-full bg-gray-900 border border-gray-800 rounded-xl p-4 text-white text-center focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-gray-400 mb-2">Max Delay (min)</label>
+                <input type="number" value="5" class="w-full bg-gray-900 border border-gray-800 rounded-xl p-4 text-white text-center focus:outline-none focus:border-orange-500">
+            </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="bg-gray-900 rounded-xl p-4 mb-8 border border-gray-800 space-y-4">
+            <!-- Anonymous Toggle -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="ghost" class="w-5 h-5 text-gray-400"></i>
+                    <div>
+                        <div class="font-medium">Anonymous Post</div>
+                        <div class="text-xs text-gray-500">Post anonymously if allowed</div>
+                    </div>
+                </div>
+                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" name="toggle_anon" id="toggle_anon" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                    <label for="toggle_anon" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-700 cursor-pointer"></label>
+                </div>
+            </div>
+            
+            <div class="w-full h-[1px] bg-gray-800"></div>
+
+            <!-- Voice Toggle -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="volume-2" class="w-5 h-5 text-gray-400"></i>
+                    <div>
+                        <div class="font-medium">Voice Notification</div>
+                        <div class="text-xs text-gray-500">Speak out when done</div>
+                    </div>
+                </div>
+                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" name="toggle_voice" id="toggle_voice" checked class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                    <label for="toggle_voice" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-700 cursor-pointer"></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Posting Button -->
+        <button class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-lg py-5 rounded-2xl flex items-center justify-center gap-2 mb-10 shadow-[0_0_20px_rgba(249,115,22,0.3)] active:scale-95 transition-all">
+            <i data-lucide="play-circle" class="w-6 h-6"></i>
+            START POSTING
+        </button>
+
+        <!-- Post History -->
+        <div>
+            <h3 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">Post History</h3>
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
+                <i data-lucide="history" class="w-8 h-8 text-gray-600 mx-auto mb-2"></i>
+                <p class="text-gray-500 text-sm">No recent automated posts.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GROUP SELECTION MODAL ==================== -->
+    <div id="modal-groups" class="hidden fixed inset-0 bg-black z-50 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-4 bg-gray-900 border-b border-gray-800">
+            <button onclick="document.getElementById('modal-groups').classList.add('hidden')" class="text-gray-400 p-2">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="font-bold">Select Groups</h3>
+            <button onclick="confirmGroups()" class="text-orange-500 font-bold p-2">Done</button>
+        </div>
+        
+        <!-- Action Bar -->
+        <div class="flex items-center justify-between p-4 bg-black">
+            <span class="text-sm text-gray-400"><span id="modal-selected-count">0</span> selected</span>
+            <div class="flex gap-4 items-center">
+                <button onclick="syncGroups(true)" class="text-sm text-orange-400 font-medium flex items-center gap-1"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync</button>
+                <button onclick="selectAllGroups(true)" class="text-sm text-blue-400 font-medium">Select All</button>
+                <button onclick="selectAllGroups(false)" class="text-sm text-red-400 font-medium">Deselect</button>
+            </div>
+        </div>
+
+        <!-- Group List (Mock Data) -->
+        <div class="flex-grow overflow-y-auto px-4 pb-10" id="group-list-container">
+            <!-- Items injected by JS -->
+        </div>
+    </div>
+
+    <!-- ==================== LOGOUT CONFIRM MODAL ==================== -->
+    <div id="modal-logout" class="hidden fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-6">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-sm p-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-red-500/15 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="log-out" class="w-7 h-7 text-red-500"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Log out?</h3>
+            <p class="text-sm text-gray-400 mb-6">You'll need to sign in to Facebook again to post to your groups.</p>
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('modal-logout').classList.add('hidden')" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 rounded-xl transition-colors">Cancel</button>
+                <button onclick="performLogout()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-colors">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        lucide.createIcons();
+
+        function switchView(viewId) {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-autopost').classList.add('hidden');
+            document.getElementById('view-allgroups').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('flex');
+            document.getElementById('view-allgroups').classList.remove('flex');
+            
+            const target = document.getElementById(viewId);
+            target.classList.remove('hidden');
+            if(viewId === 'view-dashboard' || viewId === 'view-allgroups') target.classList.add('flex');
+            window.scrollTo(0,0);
+        }
+
+        // ==================== ALL JOINED GROUPS (view + live list with pictures) ====================
+        function renderAllGroups(syncing) {
+            const container = document.getElementById('allgroups-container');
+            document.getElementById('allgroups-count').innerText = allGroups.length;
+            let html = '';
+            if (syncing) {
+                html += `<div class="flex items-center justify-center gap-2 py-3 text-gray-500 text-sm"><i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Syncing your groups...</div>`;
+            }
+            if (!allGroups.length && !syncing) {
+                html += `<div class="flex flex-col items-center justify-center py-20 text-center">
+                    <i data-lucide="users-round" class="w-10 h-10 text-gray-600 mb-4"></i>
+                    <p class="text-gray-400 font-medium">No groups found</p>
+                    <p class="text-gray-600 text-xs mt-1">Tap Refresh, make sure you're logged in and have joined groups.</p>
+                </div>`;
+            }
+            allGroups.forEach(g => {
+                const avatar = g.image
+                    ? `<img src="${escapeHtml(g.image)}" class="w-12 h-12 rounded-full object-cover" referrerpolicy="no-referrer"/>`
+                    : `<div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-gray-600"></i></div>`;
+                html += `<div class="flex items-center gap-4 p-3 bg-gray-900 rounded-xl mb-3 border border-gray-800">
+                    <div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">${avatar}</div>
+                    <div class="min-w-0"><div class="font-bold text-sm text-gray-100 truncate">${escapeHtml(g.name)}</div>
+                    <div class="text-xs text-gray-500">ID: ${escapeHtml(g.id)}</div></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        async function openAllGroups() {
+            switchView('view-allgroups');
+            renderAllGroups(!allGroups.length);
+            if (!allGroups.length) await syncAllGroups();
+        }
+
+        async function syncAllGroups() {
+            renderAllGroups(true);
+            const cap = window.Capacitor;
+            const FbLogin = cap && cap.Plugins ? cap.Plugins.FbLogin : null;
+            if (FbLogin) {
+                try {
+                    const res = await FbLogin.fetchGroups();
+                    allGroups = (res && res.groups) ? res.groups : allGroups;
+                    try { localStorage.setItem('fb_groups_cache', JSON.stringify(allGroups)); } catch (e) {}
+                } catch (e) { console.log('fetchGroups failed', e); }
+            }
+            renderAllGroups(false);
+        }
+
+        // Handle Facebook Connect Button (Using Custom Native Plugin)
+        const connectBtn = document.getElementById('btn-connect-fb');
+        const FB_URL = "https://www.facebook.com/";
+        
+        connectBtn.addEventListener('click', async () => {
+            const cap = window.Capacitor;
+            const FbLogin = cap && cap.Plugins ? cap.Plugins.FbLogin : null;
+
+            if (cap && cap.isNativePlatform && cap.isNativePlatform() && FbLogin) {
+                // Change button state to show loading
+                connectBtn.innerHTML = '<i data-lucide="loader" class="w-5 h-5 animate-spin"></i> Waiting for login...';
+                lucide.createIcons();
+                
+                try {
+                    // This opens the native Android WebView overlay and resolves once logged in
+                    const result = await FbLogin.startLogin();
+                    if (result && result.success) {
+                        console.log("Logged in! Session captured.");
+                        switchView('view-dashboard');
+                        // Pre-sync groups now so the selector is instant later
+                        syncGroups(true);
+                    }
+                } catch (e) {
+                    // Only shows if the user manually backs out of the login screen
+                    console.log("Login cancelled", e);
+                } finally {
+                    // Reset button state
+                    connectBtn.innerHTML = '<i data-lucide="log-in" class="w-5 h-5"></i> Login to Facebook';
+                    lucide.createIcons();
+                }
+            } else {
+                alert("This automation app must run on your phone (native Android).");
+            }
+        });
+
+        // Logout - show a confirmation popup first
+        function doLogout() {
+            const m = document.getElementById('modal-logout');
+            m.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // Actually clears the Facebook session after the user confirms
+        async function performLogout() {
+            document.getElementById('modal-logout').classList.add('hidden');
+            const cap = window.Capacitor;
+            const FbLogin = cap && cap.Plugins ? cap.Plugins.FbLogin : null;
+            if (FbLogin) {
+                try { await FbLogin.logout(); } catch (e) { console.log(e); }
+            }
+            allGroups = [];
+            selectedGroups = new Set();
+            try { localStorage.removeItem('fb_groups_cache'); } catch (e) {}
+            switchView('view-login');
+        }
+
+        // On startup, if a valid Facebook session already exists, skip straight to the dashboard
+        async function checkExistingSession() {
+            const cap = window.Capacitor;
+            const FbLogin = cap && cap.Plugins ? cap.Plugins.FbLogin : null;
+            if (FbLogin) {
+                try {
+                    const status = await FbLogin.isLoggedIn();
+                    if (status && status.loggedIn) {
+                        switchView('view-dashboard');
+                    }
+                } catch (e) { console.log(e); }
+            }
+        }
+        checkExistingSession();
+
+        // Image Selection Preview
+        function handleImageSelect(event) {
+            const container = document.getElementById('image-preview-container');
+            container.innerHTML = '';
+            Array.from(event.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'w-16 h-16 object-cover rounded-lg border border-gray-700';
+                    container.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== REAL GROUP DATA ====================
+        let allGroups = [];              // live groups scraped from the account
+        let selectedGroups = new Set();  // set of selected group ids (strings)
+
+        function escapeHtml(str) {
+            return (str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        // Load any previously-synced groups from cache so they appear instantly
+        try {
+            const cached = localStorage.getItem('fb_groups_cache');
+            if (cached) allGroups = JSON.parse(cached);
+        } catch (e) { console.log('cache read failed', e); }
+
+        // Open the modal - show cached groups instantly, only auto-sync if we have none
+        async function openGroupModal() {
+            const modal = document.getElementById('modal-groups');
+            modal.classList.remove('hidden');
+            if (allGroups.length) {
+                renderGroups();
+            } else {
+                await syncGroups(false);
+            }
+        }
+
+        // Scrape groups from Facebook. force=true always re-syncs (manual Sync button).
+        async function syncGroups(force) {
+            const container = document.getElementById('group-list-container');
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-20 text-center">
+                    <i data-lucide="loader" class="w-10 h-10 text-orange-500 animate-spin mb-4"></i>
+                    <p class="text-gray-400 font-medium">Syncing your Facebook groups...</p>
+                    <p class="text-gray-600 text-xs mt-1">This runs once, then your groups load instantly</p>
+                </div>`;
+            lucide.createIcons();
+
+            const cap = window.Capacitor;
+            const FbLogin = cap && cap.Plugins ? cap.Plugins.FbLogin : null;
+            if (FbLogin) {
+                try {
+                    const res = await FbLogin.fetchGroups();
+                    allGroups = (res && res.groups) ? res.groups : [];
+                    try { localStorage.setItem('fb_groups_cache', JSON.stringify(allGroups)); } catch (e) {}
+                } catch (e) {
+                    console.log("fetchGroups failed", e);
+                    if (!force) allGroups = [];
+                }
+            }
+            renderGroups();
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('group-list-container');
+            container.innerHTML = '';
+
+            if (!allGroups.length) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-20 text-center">
+                        <i data-lucide="users-round" class="w-10 h-10 text-gray-600 mb-4"></i>
+                        <p class="text-gray-400 font-medium">No groups found</p>
+                        <p class="text-gray-600 text-xs mt-1">Make sure you're logged in and have joined groups.</p>
+                    </div>`;
+                lucide.createIcons();
+                document.getElementById('modal-selected-count').innerText = selectedGroups.size;
+                return;
+            }
+
+            allGroups.forEach(g => {
+                const isSelected = selectedGroups.has(g.id);
+                const avatar = g.image
+                    ? `<img src="${escapeHtml(g.image)}" class="w-12 h-12 rounded-full object-cover" referrerpolicy="no-referrer"/>`
+                    : `<div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-gray-600"></i></div>`;
+                container.innerHTML += `
+                    <div onclick="toggleGroup('${g.id}')" class="flex items-center justify-between p-4 bg-gray-900 rounded-xl mb-3 border ${isSelected ? 'border-orange-500 bg-orange-500/10' : 'border-gray-800'} transition-colors cursor-pointer">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">${avatar}</div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-gray-100 truncate">${escapeHtml(g.name)}</div>
+                                <div class="text-xs text-gray-500">Tap to select</div>
+                            </div>
+                        </div>
+                        <div class="w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${isSelected ? 'border-orange-500 bg-orange-500' : 'border-gray-600'}">
+                            ${isSelected ? '<i data-lucide="check" class="w-4 h-4 text-white"></i>' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+            document.getElementById('modal-selected-count').innerText = selectedGroups.size;
+        }
+
+        function toggleGroup(id) {
+            if(selectedGroups.has(id)) selectedGroups.delete(id);
+            else selectedGroups.add(id);
+            renderGroups();
+        }
+
+        function selectAllGroups(select) {
+            if(select) allGroups.forEach(g => selectedGroups.add(g.id));
+            else selectedGroups.clear();
+            renderGroups();
+        }
+
+        function confirmGroups() {
+            document.getElementById('modal-groups').classList.add('hidden');
+            const text = document.getElementById('group-count-text');
+            if(selectedGroups.size === 0) text.innerText = "Select groups to post to...";
+            else text.innerText = `${selectedGroups.size} group(s) selected`;
+        }
+    </script>
+</body>
+</html>
